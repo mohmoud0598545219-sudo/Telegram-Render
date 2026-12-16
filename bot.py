@@ -13,13 +13,13 @@ complaints: list[dict] = []
 def hours() -> str:
     now = datetime.now(ZoneInfo("Asia/Riyadh"))
     day = now.weekday()  # الاثنين = 0 ... الأحد = 6
-    end = 14 if day == 3 else 17
-    is_open = day != 4 and 9 <= now.hour < end
+    end = 14 if day in (3, 4) else 17  # الخميس والجمعة
+    is_open = 9 <= now.hour < end
     status = "🟢 نحن مفتوحون الآن." if is_open else "🔴 نحن مغلقون الآن."
     return ("🕘 ساعات العمل (توقيت السعودية):\n"
             "• السبت – الأربعاء: 9:00 صباحًا – 5:00 مساءً\n"
-            "• الخميس: 9:00 صباحًا – 2:00 ظهرًا\n"
-            f"• الجمعة: عطلة\n\n{status}")
+            "• الخميس والجمعة: 9:00 صباحًا – 2:00 ظهرًا\n\n"
+            f"{status}")
 
 
 def reply(user: str, text: str) -> str:
