@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمور القصيم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--brown:#5c3317;--gold:#c9962f;--bg:#fbf1e6;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,Tahoma,sans-serif;background:radial-gradient(circle at 50% 20%,#fff,var(--bg));color:var(--brown);text-align:center;min-height:100vh}
+main{max-width:640px;margin:auto;padding:32px 16px 100px}
+h1{font-size:3rem;margin:16px 0 0}h2{color:var(--gold);font-size:1.1rem}
+p{line-height:2;color:#7a6252}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.dates div{background:var(--card);border:1px solid #eadbc8;border-radius:14px;padding:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:20px;background:var(--brown);color:#fff;padding:8px 16px}
+#open{position:fixed;left:16px;bottom:16px}
+#box{position:fixed;left:16px;bottom:16px;width:min(340px,calc(100% - 32px));height:min(480px,calc(100% - 32px));display:flex;flex-direction:column;background:#fffaf4;border-radius:16px;overflow:hidden;box-shadow:0 8px 32px #5c331740}
+#box[hidden]{display:none}
+header{background:var(--brown);color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{white-space:pre-wrap;text-align:start;padding:10px 14px;border-radius:14px;max-width:88%;background:var(--card);align-self:flex-end}
+.me{background:var(--gold);color:#fff;align-self:flex-start}
+#chips{display:flex;gap:6px;justify-content:center;padding:6px}
+#chips button{background:var(--card);color:var(--brown);border:1px solid #eadbc8;padding:4px 10px;font-size:.85rem}
+form{display:flex;gap:6px;padding:8px}
+input{flex:1;min-width:0;font:inherit;border:1px solid var(--brown);border-radius:20px;padding:8px 12px}
+</style>
+</head>
+<body>
+<main>
+  <svg width="180" height="180" viewBox="0 0 200 200" role="img" aria-label="شعار تمور القصيم">
+    <circle cx="100" cy="100" r="94" fill="#fffaf0" stroke="#c9962f" stroke-width="5"/>
+    <path d="M94 150L98 72h6l4 78z" fill="#8a5a2b"/>
+    <path d="M101 70Q70 40 40 75M101 70Q75 20 55 40M101 70Q100 30 100 25M101 70Q127 20 147 40M101 70Q132 40 162 75" fill="none" stroke="#3f7a3a" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#8b3a12"><circle cx="88" cy="84" r="7"/><circle cx="94" cy="94" r="7"/><circle cx="114" cy="84" r="7"/><circle cx="108" cy="94" r="7"/></g>
+    <text x="100" y="175" text-anchor="middle" font-size="20" font-weight="700" fill="#5c3317">تمور القصيم</text>
+  </svg>
+  <h1>تمور القصيم</h1>
+  <h2>من النخلة إلى مائدتك… بطعم الأصالة</h2>
+  <p>التمر رفيق موائدنا منذ القدم. نختار لكم أجود الأنواع من مزارع موثوقة، ونحفظها ونغلفها بعناية لتصلكم طازجة.</p>
+  <div class="dates"><div><h3>عجوة</h3>طرية وغنية</div><div><h3>مجدول</h3>ملك التمر</div><div><h3>برحي</h3>حلاوة ناعمة</div><div><h3>زهدي</h3>مثالي للطبخ</div></div>
+</main>
+<button id="open" hidden>ابدأ المحادثة</button>
+<section id="box" aria-label="مساعد تمور القصيم">
+  <header><b>🌴 مساعد تمور القصيم</b><button id="close" aria-label="إغلاق">✕</button></header>
+  <div id="log" aria-live="polite"></div>
+  <div id="chips"><button>📦 حالة طلب</button><button>📝 شكوى</button><button>🕘 ساعات العمل</button></div>
+  <form><input id="text" placeholder="اكتب رسالتك..." maxlength="1000" autocomplete="off"><button>إرسال</button></form>
+</section>
+<script>
+const $ = s => document.querySelector(s);
+const session = Math.random().toString(36).slice(2) + Date.now();
+function add(text, me) {
+  const d = document.createElement('div');
+  d.className = 'msg' + (me ? ' me' : '');
+  d.textContent = text;
+  $('#log').append(d);
+  $('#log').scrollTop = $('#log').scrollHeight;
+}
+async function send(message) {
+  add(message, true);
+  try {
+    const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({session, message})});
+    if (!r.ok) throw 0;
+    add((await r.json()).reply);
+  } catch { add('تعذر الإرسال. حاول مرة أخرى بعد قليل.'); }
+}
+$('form').onsubmit = e => { e.preventDefault(); const v = $('#text').value.trim(); if (v) { $('#text').value = ''; send(v); } };
+document.querySelectorAll('#chips button').forEach(b => b.onclick = () => send(b.textContent));
+$('#close').onclick = () => { $('#box').hidden = true; $('#open').hidden = false; };
+$('#open').onclick = () => { $('#box').hidden = false; $('#open').hidden = true; };
+add('أهلًا بك في تمور القصيم 🌴\nاختر من الأزرار بالأسفل، أو اكتب «قائمة».');
+</script>
+</body>
+</html>
